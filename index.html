@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三義木雕 AI | 朽木入魂，智慧傳承</title>
+    <!-- 引入 Google Fonts: Noto Serif TC (襯線體) 提升藝術與工藝感 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS 變數定義 --- */
+        :root {
+            --primary-brown: #3E2723; /* 深木色：主色調 */
+            --accent-brown: #8D6E63;  /* 淺木色：強調色 */
+            --bg-sand: #F5F5F2;       /* 砂色：背景感 */
+            --text-dark: #2C2C2C;     /* 深灰色：內文 */
+            --white: #FFFFFF;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* --- 基礎樣式 --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth; /* 平滑捲動 */
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-sand);
+            color: var(--text-dark);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        /* --- 導覽列 --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background: rgba(245, 245, 242, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(62, 39, 35, 0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            color: var(--primary-brown);
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 40px;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-brown);
+        }
+
+        /* --- Hero 主視覺區 --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1510364177514-0414909a473e?q=80&w=2000') center/cover no-repeat;
+            color: var(--white);
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .btn-primary {
+            padding: 15px 40px;
+            background: var(--white);
+            color: var(--primary-brown);
+            font-weight: bold;
+            border-radius: 2px;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-brown);
+            color: var(--white);
+            transform: translateY(-3px);
+        }
+
+        /* --- 通用章節樣式 --- */
+        section {
+            padding: 100px 10%;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 60px;
+            position: relative;
+            color: var(--primary-brown);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background: var(--accent-brown);
+            margin: 20px auto;
+        }
+
+        /* --- 工藝流程時間軸 (Timeline) --- */
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: var(--accent-brown);
+            top: 0; bottom: 0; left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            padding: 20px 40px;
+            position: relative;
+            width: 50%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) { left: 0; text-align: right; }
+        .timeline-item:nth-child(even) { left: 50%; text-align: left; }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 20px; height: 20px;
+            background: var(--white);
+            border: 4px solid var(--primary-brown);
+            border-radius: 50%;
+            top: 25px;
+            z-index: 1;
+        }
+
+        .timeline-item:nth-child(odd)::after { right: -10px; }
+        .timeline-item:nth-child(even)::after { left: -10px; }
+
+        .timeline-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .timeline-content h3 {
+            margin-bottom: 10px;
+            color: var(--primary-brown);
+        }
+
+        /* --- 作品展示區 (Gallery) --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .product-img {
+            height: 400px;
+            background-color: #ddd;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .product-info {
+            padding: 25px;
+        }
+
+        .ai-tag {
+            display: inline-block;
+            background: #EFEBE9;
+            color: var(--accent-brown);
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        /* --- AI 諮詢視窗 --- */
+        #ai-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 2000;
+        }
+
+        #ai-btn {
+            width: 70px;
+            height: 70px;
+            background: var(--primary-brown);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: var(--transition);
+        }
+
+        #ai-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        #chat-window {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 360px;
+            height: 500px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom right;
+            transition: var(--transition);
+            transform: scale(0);
+            pointer-events: none;
+        }
+
+        #chat-window.active {
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .chat-header {
+            background: var(--primary-brown);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #F9F9F9;
+        }
+
+        .msg {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 15px;
+            max-width: 85%;
+            font-size: 0.95rem;
+        }
+
+        .bot-msg {
+            background: #E0E0E0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .user-msg {
+            background: var(--accent-brown);
+            color: var(--white);
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: none;
+            padding: 10px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .send-btn {
+            background: none;
+            border: none;
+            color: var(--primary-brown);
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 10px;
+        }
+
+        /* --- 頁尾 --- */
+        footer {
+            background: var(--primary-brown);
+            color: var(--white);
+            padding: 60px 10% 30px;
+            text-align: center;
+        }
+
+        .footer-content {
+            margin-bottom: 40px;
+        }
+
+        .copyright {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* --- 響應式優化 --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .timeline::before { left: 40px; }
+            .timeline-item { width: 100%; left: 0 !important; text-align: left !important; padding-left: 70px; }
+            .timeline-item::after { left: 30px !important; }
+            #chat-window { width: calc(100% - 40px); right: 20px; left: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 導覽導航 -->
+    <nav>
+        <div class="logo serif">三義木雕 AI</div>
+        <ul class="nav-links">
+            <li><a href="#home">首頁</a></li>
+            <li><a href="#process">工藝流程</a></li>
+            <li><a href="#gallery">作品鑑賞</a></li>
+            <li><a href="#contact">聯絡我們</a></li>
+        </ul>
+    </nav>
+
+    <!-- 英雄區 (Hero) -->
+    <header id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="serif">朽木入魂，智慧傳承</h1>
+            <p>透過 AI 科技重新定義三義木雕的工藝價值與生活美學</p>
+            <button class="btn-primary" onclick="window.scrollTo(0, document.getElementById('process').offsetTop - 100)">探索匠心之旅</button>
+        </div>
+    </header>
+
+    <!-- 工藝製作歷程 (Timeline) -->
+    <section id="process">
+        <h2 class="section-title">數位工藝履歷</h2>
+        <div class="timeline">
+            <!-- 步驟 1 -->
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="serif">Step 1. 選材與感測</h3>
+                    <p>挑選台灣名木（肖楠、檜木、樟木），利用 AI 影像識別分析木材油格與天然瑕疵，決定最完美的雕刻導向。</p>
+                </div>
+            </div>
+            <!-- 步驟 2 -->
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="serif">Step 2. 粗胚結構</h3>
+                    <p>師傅憑藉數十年經驗開粗，確定的神韻基礎。此階段我們會同步錄製縮時攝影，作為數位履歷的一環。</p>
+                </div>
+            </div>
+            <!-- 步驟 3 -->
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="serif">Step 3. 精雕琢磨</h3>
+                    <p>最關鍵的手工環節，每一刀都是與木頭的對話。AI 輔助監測環境濕度，確保木質穩定不開裂。</p>
+                </div>
+            </div>
+            <!-- 步驟 4 -->
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h3 class="serif">Step 4. 數位鑑賞證書</h3>
+                    <p>成品完成後，產生獨一無二的數位身分證，紀錄產地、材質與大師簽名，保證收藏價值。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 作品展示區 (Gallery) -->
+    <section id="gallery" style="background-color: #EFEBE9;">
+        <h2 class="section-title">大師傑作鑑賞</h2>
+        <div class="gallery-grid">
+            <!-- 作品 1 -->
+            <div class="product-card">
+                <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1589187151032-573a91317445?q=80&w=800');"></div>
+                <div class="product-info">
+                    <span class="ai-tag">AI 空間模擬建議</span>
+                    <h3 class="serif">台灣肖楠 - 達摩禪師</h3>
+                    <p>材質：百年肖楠 / 沉香調</p>
+                    <p>特色：保留自然瘤疤，刀工蒼勁有力。</p>
+                </div>
+            </div>
+            <!-- 作品 2 -->
+            <div class="product-card">
+                <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1590736962234-436f9479b124?q=80&w=800');"></div>
+                <div class="product-info">
+                    <span class="ai-tag">數位鑑定完畢</span>
+                    <h3 class="serif">紅檜 - 聚寶財甕</h3>
+                    <p>材質：台灣紅檜 / 森林清香</p>
+                    <p>特色：細膩磨光，展現絕美雲海紋理。</p>
+                </div>
+            </div>
+            <!-- 作品 3 -->
+            <div class="product-card">
+                <div class="product-img" style="background-image: url('https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?q=80&w=800');"></div>
+                <div class="product-info">
+                    <span class="ai-tag">AR 試擺可視化</span>
+                    <h3 class="serif">香樟 - 觀音自在</h3>
+                    <p>材質：香樟木 / 提神芳香</p>
+                    <p>特色：法相莊嚴，適合靜心茶室空間。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI 諮詢組件 -->
+    <div id="ai-widget">
+        <!-- AI 開關按鈕 -->
+        <div id="ai-btn" onclick="toggleChat()">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </div>
+
+        <!-- 聊天視窗 -->
+        <div id="chat-window">
+            <div class="chat-header serif">
+                AI 藝術顧問服務
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="msg bot-msg">您好！我是您的 AI 顧問。我可以為您提供：<br>1. 風水方位建議<br>2. 空間美學媒合<br>3. 木雕養護知識<br><br>請問您想先了解哪一項？</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="輸入您的訊息..." onkeypress="if(event.key === 'Enter') handleMessage()">
+                <button class="send-btn" onclick="handleMessage()">發送</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer id="contact">
+        <div class="footer-content">
+            <h2 class="serif" style="margin-bottom: 20px;">三義木雕 AI 藝術工坊</h2>
+            <p>傳遞指尖溫度，連結數位未來</p>
+            <p style="margin-top: 10px;">地址：苗栗縣三義鄉水美街 AI 示範展廳</p>
+            <p>Email: service@sanyi-wood-ai.com</p>
+        </div>
+        <div class="copyright">
+            &copy; 2024 Sanyi Woodcarving AI Transformation Project. 版權所有.
+        </div>
+    </footer>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        /* --- 1. 時間軸滾動動畫 (Scroll Intersection Observer) --- */
+        const observerOptions = {
+            threshold: 0.2
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.timeline-item').forEach(item => {
+            observer.observe(item);
+        });
+
+        /* --- 2. AI 聊天視窗開關 --- */
+        function toggleChat() {
+            const window = document.getElementById('chat-window');
+            window.classList.toggle('active');
+        }
+
+        /* --- 3. AI 聊天邏輯 (模擬諮詢服務) --- */
+        function handleMessage() {
+            const input = document.getElementById('chat-input');
+            const messages = document.getElementById('chat-messages');
+            const userText = input.value.trim();
+
+            if (!userText) return;
+
+            // 顯示用戶訊息
+            appendMessage(userText, 'user-msg');
+            input.value = '';
+
+            // 模擬 AI 思考並回覆
+            setTimeout(() => {
+                let botReply = "";
+                if (userText.includes("風水") || userText.includes("方位")) {
+                    botReply = "根據三義大師建議：聚寶盆類作品最適合擺放於客廳財位（入門 45 度對角處）。AI 分析您的偏好為肖楠材質，其木氣有助於穩定空間氣場。";
+                } else if (userText.includes("保養") || userText.includes("裂開")) {
+                    botReply = "木雕保養心法：避免陽光直射與空調直吹。AI 建議您所在區域濕度應保持在 55% 左右，每半年可使用天然護木油進行薄擦。";
+                } else if (userText.includes("美學") || userText.includes("風格")) {
+                    botReply = "現代極簡風建議選用線條流暢的『達摩』或『山水抽象』作品，木色選用偏黃的檜木，能增加室內溫暖感。";
+                } else {
+                    botReply = "這是一個很有深度的問題。作為您的藝術顧問，我建議您可以先從『台灣名木三寶：檜木、肖楠、樟木』的特性開始探索，您對哪一種香氣比較感興趣？";
+                }
+                appendMessage(botReply, 'bot-msg');
+            }, 800);
+        }
+
+        function appendMessage(text, className) {
+            const messages = document.getElementById('chat-messages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `msg ${className}`;
+            msgDiv.innerHTML = text;
+            messages.appendChild(msgDiv);
+            messages.scrollTop = messages.scrollHeight; // 自動捲到底部
+        }
+    </script>
+</body>
+</html>
